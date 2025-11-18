@@ -1,0 +1,22 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "PowerShell: Launch Current File",
+            "type": "PowerShell",
+            "request": "launch",
+            "script": "${file}",
+            "args": [
+                "-AccountName",
+                "GraphTestAccount",
+                "-AccountNumber",
+                "987654321",
+                "-ApplicationId",
+                "7c17f5fd-20bd-4914-96ce-575bc0e9f3e3"
+            ]
+        }
+    ]
+}

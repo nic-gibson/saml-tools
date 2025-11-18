@@ -8,11 +8,11 @@ param(
 )
 
 # Ensure Microsoft.Graph module is installed and imported
-if (-not (Get-Module -ListAvailable -Name Microsoft.Graph.Beta)) {
-    Write-Host "Installing Microsoft.Graph.Beta PowerShell module..."
-    Install-Module Microsoft.Graph.Beta -Scope CurrentUser -Force
+if (-not (Get-Module -ListAvailable -Name Microsoft.Graph)) {
+    Write-Host "Installing Microsoft.Graph PowerShell module..."
+    Install-Module Microsoft.Graph -Scope CurrentUser -Force
 }
-Import-Module Microsoft.Graph.Beta
+Import-Module Microsoft.Graph
 
 # Connect to Microsoft Graph if not already connected
 if (-not (Get-MgContext)) {
@@ -26,7 +26,7 @@ foreach ($role in $roles) {
 
     $groupName = "RedisCloud_${CleanName}_${AccountNumber}_${role}_Group"
     Write-Host "Creating group: $groupName"
-    $group = New-MgBetaGroup -DisplayName $groupName -MailEnabled:$false -MailNickname $groupName -SecurityEnabled:$true
+    $group = New-MgGroup -DisplayName $groupName -MailEnabled:$false -MailNickname $groupName -SecurityEnabled:$true
 
     $appRoleName = "RedisCloud_${CleanName}_${AccountNumber}_${role}_Role"
     $appRoleValue = "${AccountNumber}=${role}"
@@ -34,14 +34,14 @@ foreach ($role in $roles) {
     $appRoleId = [guid]::NewGuid()
 
     # Get current app roles
-    $app = Get-MgBetaApplication -Filter "AppId eq '${ApplicationId}'"
+    $app = Get-MgApplication -Filter "AppId eq '${ApplicationId}'"
     $appRoles = @()
     if ($app.AppRoles) {
         $appRoles = $app.AppRoles
     }
 
     # Add new app role to the list
-    $newAppRole = [Microsoft.Graph.Beta.PowerShell.Models.MicrosoftGraphAppRole]::new()
+    $newAppRole = [Microsoft.Graph.PowerShell.Models.MicrosoftGraphAppRole]::new()
     $newAppRole.AllowedMemberTypes = @("User", "Group")
     $newAppRole.Description = $appRoleDescription
     $newAppRole.DisplayName = $appRoleName
@@ -53,10 +53,9 @@ foreach ($role in $roles) {
     $updatedAppRoles = $appRoles + $newAppRole
 
     # Update the application with the new app roles
-    Update-MgBetaApplication -ApplicationId $app.AppId -AppRoles $updatedAppRoles
+    Update-MgApplication -ApplicationId $app.AppId -AppRoles $updatedAppRoles
     Write-Host "Added app role: $appRoleName"
 
-    <#
     
     # Get the service principal for the application
     $sp = Get-MgServicePrincipal -Filter "appId eq '$ApplicationId'"
@@ -67,6 +66,6 @@ foreach ($role in $roles) {
         -PrincipalId $group.Id `
         -ResourceId $sp.Id `
         -AppRoleId $appRoleId
-    #>
+
 
 }
